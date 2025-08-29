@@ -2,403 +2,821 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>K.G. Srisanth - Income Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Secure Group Chat</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
         }
-        
+
         body {
-            background: linear-gradient(135deg, #0f172a, #1e293b);
-            color: #fff;
-            min-height: 100vh;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            overflow: hidden;
         }
-        
-        .container {
-            width: 100%;
-            max-width: 400px;
-            margin: 0 auto;
-        }
-        
-        .header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-        
-        .logo {
+
+        .app-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: white;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            gap: 15px;
-            margin-bottom: 20px;
         }
-        
-        .logo-circle {
-            width: 70px;
-            height: 70px;
-            background: linear-gradient(135deg, #a855f7, #ec4899);
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-weight: bold;
-            font-size: 24px;
-            box-shadow: 0 0 30px rgba(168, 85, 247, 0.7);
-        }
-        
-        .logo-text {
-            font-weight: 700;
-            font-size: 28px;
-            letter-spacing: 1px;
-        }
-        
-        .profile-button {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            padding: 12px 25px;
-            color: white;
-            text-decoration: none;
-            font-weight: 500;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            transition: all 0.3s ease;
-            margin-top: 10px;
-        }
-        
-        .profile-button:hover {
-            background: rgba(255, 255, 255, 0.2);
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-        }
-        
-        .card {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-radius: 24px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            padding: 25px;
-            margin-bottom: 25px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .card::before {
-            content: '';
+
+        /* Auth Screens */
+        .auth-screen {
             position: absolute;
-            top: -10px;
-            right: -10px;
-            width: 100px;
-            height: 100px;
-            border-radius: 50%;
-            background: linear-gradient(45deg, #ec4899, #8b5cf6);
-            filter: blur(20px);
-            opacity: 0.4;
-            z-index: -1;
-        }
-        
-        .card-title {
-            font-size: 16px;
-            font-weight: 600;
-            margin-bottom: 15px;
-            color: #d1d5db;
-            text-align: center;
-        }
-        
-        .amount {
-            font-size: 36px;
-            font-weight: 700;
-            margin-bottom: 5px;
-            background: linear-gradient(to right, #e2e8f0, #94a3b8);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            text-align: center;
-        }
-        
-        .rupee-amount {
-            font-size: 18px;
-            color: #94a3b8;
-            margin-bottom: 20px;
-            text-align: center;
-        }
-        
-        .divider {
-            height: 1px;
-            background: rgba(255, 255, 255, 0.1);
-            margin: 20px 0;
-        }
-        
-        .wallet-section {
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: white;
             display: flex;
-            justify-content: space-between;
-            margin-bottom: 15px;
-            background: rgba(0, 0, 0, 0.2);
-            padding: 15px;
-            border-radius: 16px;
-        }
-        
-        .wallet-label {
-            font-size: 16px;
-            color: #94a3b8;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        
-        .wallet-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
+            flex-direction: column;
             justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 1000;
         }
-        
-        .secret-wallet .wallet-icon {
-            background: linear-gradient(45deg, #10b981, #059669);
+
+        .auth-container {
+            width: 100%;
+            max-width: 400px;
+            padding: 30px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
         }
-        
-        .ai-tooler .wallet-icon {
-            background: linear-gradient(45deg, #3b82f6, #2563eb);
+
+        .auth-title {
+            text-align: center;
+            font-size: 28px;
+            font-weight: 700;
+            color: #4f46e5;
+            margin-bottom: 10px;
         }
-        
-        .wallet-amount {
+
+        .auth-subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .phone-input-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .country-code {
+            width: 80px;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        .phone-input {
+            flex: 1;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+        }
+
+        .auth-input {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .auth-input:focus {
+            outline: none;
+            border-color: #4f46e5;
+        }
+
+        .auth-button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+
+        .auth-button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .resend-button {
+            background: #f1f5f9;
+            color: #64748b;
+        }
+
+        .otp-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .otp-input {
+            flex: 1;
+            height: 60px;
+            text-align: center;
+            font-size: 24px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            background: #f8fafc;
+        }
+
+        .otp-input:focus {
+            border-color: #4f46e5;
+            outline: none;
+        }
+
+        .error-message {
+            color: #ef4444;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .success-message {
+            color: #10b981;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        /* Chat Interface */
+        .chat-screen {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 60px;
+        }
+
+        .header-title {
             font-size: 18px;
             font-weight: 600;
+        }
+
+        .header-info {
+            font-size: 12px;
+            opacity: 0.9;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+        }
+
+        .header-icons {
+            display: flex;
+            gap: 16px;
+        }
+
+        .header-icon {
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .messages {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            background: #f8fafc;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 16px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .message.incoming {
+            flex-direction: row;
+        }
+
+        .message.outgoing {
+            flex-direction: row-reverse;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            margin: 0 8px;
+        }
+
+        .incoming .message-content {
+            background: white;
+            border: 1px solid #e2e8f0;
+        }
+
+        .outgoing .message-content {
+            background: #4f46e5;
+            color: white;
+        }
+
+        .message-sender {
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #64748b;
+        }
+
+        .outgoing .message-sender {
+            color: rgba(255,255,255,0.8);
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 4px;
             text-align: right;
         }
-        
-        .wallet-subtext {
-            font-size: 14px;
-            color: #94a3b8;
+
+        .system-message {
+            text-align: center;
+            margin: 16px 0;
+            font-size: 13px;
+            color: #64748b;
+            font-style: italic;
         }
-        
-        .progress-container {
-            height: 6px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 3px;
-            margin: 20px 0;
-            overflow: hidden;
+
+        .input-area {
+            padding: 12px 16px;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 8px;
+            align-items: center;
         }
-        
-        .progress-bar {
-            height: 100%;
-            width: 75%;
-            background: linear-gradient(to right, #ec4899, #8b5cf6);
-            border-radius: 3px;
+
+        .message-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: 25px;
+            outline: none;
+            font-size: 16px;
         }
-        
-        .trend {
+
+        .message-input:focus {
+            border-color: #4f46e5;
+        }
+
+        .send-button {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            font-size: 14px;
-            margin-top: 10px;
+            cursor: pointer;
         }
-        
-        .up {
-            color: #4ade80;
+
+        .send-button:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
         }
-        
-        .down {
-            color: #f87171;
-        }
-        
-        .footer {
+
+        /* Loading */
+        .loading {
             text-align: center;
-            margin-top: 30px;
+            padding: 20px;
             color: #64748b;
-            font-size: 14px;
         }
-        
-        .glow-effect {
-            position: absolute;
-            width: 200px;
-            height: 200px;
-            background: linear-gradient(45deg, #ec4899, #8b5cf6);
-            border-radius: 50%;
-            filter: blur(80px);
-            opacity: 0.2;
-            z-index: -1;
+
+        .loading i {
+            margin-bottom: 10px;
         }
-        
-        .glow-1 {
-            top: 10%;
-            left: -50px;
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
-        
-        .glow-2 {
-            bottom: 10%;
-            right: -50px;
+
+        @keyframes autoVerify {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
         }
-        
-        .value-change {
-            display: flex;
-            justify-content: center;
-            gap: 30px;
-            margin-top: 15px;
+
+        /* Status Bar Padding */
+        @supports (padding-top: env(safe-area-inset-top)) {
+            .header {
+                padding-top: calc(16px + env(safe-area-inset-top));
+                height: calc(60px + env(safe-area-inset-top));
+            }
+            
+            .input-area {
+                padding-bottom: calc(12px + env(safe-area-inset-bottom));
+            }
         }
-        
-        .change-item {
-            text-align: center;
-        }
-        
-        .change-value {
-            font-size: 16px;
-            font-weight: 600;
-        }
-        
-        .change-label {
-            font-size: 12px;
-            color: #94a3b8;
+
+        /* Responsive Design */
+        @media (max-width: 480px) {
+            .auth-container {
+                padding: 20px;
+            }
+            
+            .phone-input-group {
+                flex-direction: column;
+            }
+            
+            .country-code {
+                width: 100%;
+            }
+            
+            .otp-container {
+                gap: 8px;
+            }
+            
+            .otp-input {
+                height: 50px;
+                font-size: 20px;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="glow-effect glow-1"></div>
-    <div class="glow-effect glow-2"></div>
-    
-    <div class="container">
-        <div class="header">
-            <div class="logo">
-                <div class="logo-circle">KGS</div>
-                <div class="logo-text">K.G. Srisanth</div>
-            </div>
-            <a href="https://kg.srisanth.com" class="profile-button">
-                <i class="fas fa-user"></i>
-                <span>Get Profile</span>
-            </a>
-        </div>
-        
-        <div class="card">
-            <h2 class="card-title">TOTAL INCOME</h2>
-            <div class="amount">$186,423</div>
-            <div class="rupee-amount">₹1,54,87,890</div>
-            
-            <div class="value-change">
-                <div class="change-item">
-                    <div class="change-value up"><i class="fas fa-arrow-up"></i> $2,450</div>
-                    <div class="change-label">This Week</div>
+    <div class="app-container">
+        <!-- Phone Number Screen -->
+        <div class="auth-screen" id="phoneScreen">
+            <div class="auth-container">
+                <h1 class="auth-title">Secure Chat</h1>
+                <p class="auth-subtitle">Enter your phone number to continue</p>
+                
+                <div class="phone-input-group">
+                    <select class="country-code" id="countryCode">
+                        <option value="+1">+1 US</option>
+                        <option value="+91">+91 IN</option>
+                        <option value="+44">+44 UK</option>
+                        <option value="+86">+86 CN</option>
+                        <option value="+81">+81 JP</option>
+                    </select>
+                    <input type="tel" class="phone-input" id="phoneInput" placeholder="Phone number" inputmode="numeric">
                 </div>
-                <div class="change-item">
-                    <div class="change-value down"><i class="fas fa-arrow-down"></i> $1,230</div>
-                    <div class="change-label">This Month</div>
-                </div>
+                
+                <input type="text" class="auth-input" id="nameInput" placeholder="Enter your name" maxlength="20">
+                
+                <div class="error-message" id="phoneError"></div>
+                
+                <button class="auth-button" id="sendOtpButton">Send OTP</button>
+                
+                <p class="auth-subtitle">We'll send a verification code to your phone</p>
             </div>
         </div>
-        
-        <div class="card">
-            <h2 class="card-title">SECRET WALLET</h2>
-            
-            <div class="wallet-section secret-wallet">
-                <div class="wallet-label">
-                    <div class="wallet-icon">
-                        <i class="fas fa-lock"></i>
-                    </div>
-                    <div>
-                        <div>Secret Wallet</div>
-                        <div class="wallet-subtext">Protected</div>
-                    </div>
+
+        <!-- OTP Verification Screen -->
+        <div class="auth-screen" id="otpScreen" style="display: none;">
+            <div class="auth-container">
+                <h1 class="auth-title">Verify OTP</h1>
+                <p class="auth-subtitle">Enter the 6-digit code sent to<br><span id="phoneNumberDisplay"></span></p>
+                
+                <div class="otp-container">
+                    <input type="text" class="otp-input" id="otp1" maxlength="1" inputmode="numeric" readonly>
+                    <input type="text" class="otp-input" id="otp2" maxlength="1" inputmode="numeric" readonly>
+                    <input type="text" class="otp-input" id="otp3" maxlength="1" inputmode="numeric" readonly>
+                    <input type="text" class="otp-input" id="otp4" maxlength="1" inputmode="numeric" readonly>
+                    <input type="text" class="otp-input" id="otp5" maxlength="1" inputmode="numeric" readonly>
+                    <input type="text" class="otp-input" id="otp6" maxlength="1" inputmode="numeric" readonly>
                 </div>
-                <div class="wallet-amount">
-                    <div>$89,650</div>
-                    <div class="wallet-subtext">₹74,54,234</div>
+                
+                <div class="error-message" id="otpError"></div>
+                <div class="success-message" id="otpSuccess"></div>
+                
+                <button class="auth-button" id="verifyOtpButton" style="display: none;">Verify & Join</button>
+                <button class="auth-button resend-button" id="resendOtpButton" style="display: none;">Resend OTP</button>
+                
+                <div class="loading" id="autoVerifyLoading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Auto-verifying OTP...</p>
                 </div>
-            </div>
-            
-            <div class="progress-container">
-                <div class="progress-bar" style="width: 48%"></div>
-            </div>
-            
-            <div class="trend up">
-                <i class="fas fa-arrow-up"></i>
-                <span>Increased by 2.3% this month</span>
             </div>
         </div>
-        
-        <div class="card">
-            <h2 class="card-title">AI TOOLER</h2>
-            
-            <div class="wallet-section ai-tooler">
-                <div class="wallet-label">
-                    <div class="wallet-icon">
-                        <i class="fas fa-robot"></i>
-                    </div>
-                    <div>
-                        <div>AI Tooler</div>
-                        <div class="wallet-subtext">Active</div>
+
+        <!-- Chat Screen -->
+        <div class="chat-screen" id="chatScreen" style="display: none;">
+            <div class="header">
+                <div>
+                    <div class="header-title">Group Chat</div>
+                    <div class="header-info">
+                        <span class="online-dot"></span>
+                        <span id="onlineCount">0 online</span>
                     </div>
                 </div>
-                <div class="wallet-amount">
-                    <div>$96,773</div>
-                    <div class="wallet-subtext">₹80,35,658</div>
+                <div class="header-icons">
+                    <i class="fas fa-sign-out-alt header-icon" id="logoutButton"></i>
                 </div>
             </div>
-            
-            <div class="progress-container">
-                <div class="progress-bar" style="width: 52%"></div>
+
+            <div class="messages" id="messages">
+                <div class="loading" id="loadingMessages">
+                    <i class="fas fa-comments"></i>
+                    <p>Welcome to the group chat!</p>
+                </div>
             </div>
-            
-            <div class="trend up">
-                <i class="fas fa-arrow-up"></i>
-                <span>Increased by 3.7% this month</span>
+
+            <div class="input-area">
+                <input type="text" class="message-input" id="messageInput" placeholder="Type your message...">
+                <button class="send-button" id="sendButton">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
             </div>
-        </div>
-        
-        <div class="footer">
-            <p>© 2023 K.G. Srisanth. All rights reserved.</p>
         </div>
     </div>
 
     <script>
-        // Simulate changing values
-        function simulateMarketChanges() {
-            const amounts = document.querySelectorAll('.wallet-amount > div:first-child');
-            const rupeeAmounts = document.querySelectorAll('.wallet-subtext');
-            const trends = document.querySelectorAll('.trend');
-            
-            amounts.forEach(amount => {
-                const isDollar = amount.textContent.includes('$');
-                const currentValue = parseFloat(amount.textContent.replace('$', '').replace(',', ''));
-                const change = (Math.random() - 0.3) * 1000;
-                const newValue = Math.max(0, currentValue + change);
-                
-                if (isDollar) {
-                    amount.textContent = '$' + newValue.toLocaleString('en-US', {maximumFractionDigits: 0});
-                }
-            });
-            
-            // Randomly change trend indicators
-            trends.forEach(trend => {
-                if (Math.random() > 0.3) {
-                    trend.className = 'trend up';
-                    trend.innerHTML = '<i class="fas fa-arrow-up"></i> <span>Increased by ' + (Math.random() * 5).toFixed(1) + '% this month</span>';
-                } else {
-                    trend.className = 'trend down';
-                    trend.innerHTML = '<i class="fas fa-arrow-down"></i> <span>Decreased by ' + (Math.random() * 3).toFixed(1) + '% this month</span>';
-                }
-            });
-            
-            setTimeout(simulateMarketChanges, 5000);
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyC4R6AN7Smwgj0a6-H93XbP2Yc5-yJY7eU",
+            authDomain: "group-chat-demo-12345.firebaseapp.com",
+            projectId: "group-chat-demo-12345",
+            storageBucket: "group-chat-demo-12345.appspot.com",
+            messagingSenderId: "123456789012",
+            appId: "1:123456789012:web:abcdef1234567890"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        // DOM Elements
+        const phoneScreen = document.getElementById('phoneScreen');
+        const otpScreen = document.getElementById('otpScreen');
+        const chatScreen = document.getElementById('chatScreen');
+        const phoneInput = document.getElementById('phoneInput');
+        const nameInput = document.getElementById('nameInput');
+        const countryCode = document.getElementById('countryCode');
+        const sendOtpButton = document.getElementById('sendOtpButton');
+        const verifyOtpButton = document.getElementById('verifyOtpButton');
+        const resendOtpButton = document.getElementById('resendOtpButton');
+        const phoneError = document.getElementById('phoneError');
+        const otpError = document.getElementById('otpError');
+        const otpSuccess = document.getElementById('otpSuccess');
+        const phoneNumberDisplay = document.getElementById('phoneNumberDisplay');
+        const autoVerifyLoading = document.getElementById('autoVerifyLoading');
+        const messages = document.getElementById('messages');
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');
+        const logoutButton = document.getElementById('logoutButton');
+        const onlineCount = document.getElementById('onlineCount');
+
+        let currentUser = null;
+        let generatedOtp = null;
+        let otpExpiry = null;
+        let autoVerifyTimer = null;
+
+        // Generate random 6-digit OTP
+        function generateOtp() {
+            return Math.floor(100000 + Math.random() * 900000).toString();
         }
-        
-        // Start simulation after page load
-        window.addEventListener('load', simulateMarketChanges);
+
+        // Auto-fill OTP inputs
+        function autoFillOtp(otp) {
+            const otpDigits = otp.split('');
+            for (let i = 0; i < 6; i++) {
+                document.getElementById('otp' + (i + 1)).value = otpDigits[i] || '';
+            }
+        }
+
+        // Clear OTP inputs
+        function clearOtpInputs() {
+            for (let i = 1; i <= 6; i++) {
+                document.getElementById('otp' + i).value = '';
+            }
+        }
+
+        // Auto-verify OTP process
+        function startAutoVerification() {
+            otpError.textContent = '';
+            otpSuccess.textContent = 'OTP generated and auto-filled!';
+            autoVerifyLoading.style.display = 'block';
+            verifyOtpButton.style.display = 'none';
+            resendOtpButton.style.display = 'none';
+
+            // Show countdown animation
+            let countdown = 3;
+            const countdownInterval = setInterval(() => {
+                otpSuccess.textContent = `Auto-verifying in ${countdown}...`;
+                countdown--;
+                
+                if (countdown < 0) {
+                    clearInterval(countdownInterval);
+                    verifyOtp();
+                }
+            }, 1000);
+        }
+
+        // Send OTP
+        sendOtpButton.addEventListener('click', async () => {
+            const phoneNumber = countryCode.value + phoneInput.value.replace(/\D/g, '');
+            const name = nameInput.value.trim();
+
+            if (!phoneInput.value.trim()) {
+                phoneError.textContent = 'Please enter your phone number';
+                return;
+            }
+
+            if (!name) {
+                phoneError.textContent = 'Please enter your name';
+                return;
+            }
+
+            if (phoneInput.value.replace(/\D/g, '').length < 10) {
+                phoneError.textContent = 'Please enter a valid phone number';
+                return;
+            }
+
+            phoneError.textContent = '';
+            sendOtpButton.disabled = true;
+            sendOtpButton.textContent = 'Generating OTP...';
+
+            // Generate OTP
+            generatedOtp = generateOtp();
+            otpExpiry = Date.now() + 5 * 60 * 1000; // 5 minutes expiry
+
+            // Simulate OTP generation process
+            setTimeout(() => {
+                phoneScreen.style.display = 'none';
+                otpScreen.style.display = 'flex';
+                phoneNumberDisplay.textContent = phoneNumber;
+                
+                // Auto-fill the OTP
+                autoFillOtp(generatedOtp);
+                
+                // Start auto-verification
+                startAutoVerification();
+                
+                sendOtpButton.disabled = false;
+                sendOtpButton.textContent = 'Send OTP';
+                
+                // Show OTP in console for demo
+                console.log('🔐 Auto-Generated OTP:', generatedOtp);
+                console.log('⏰ OTP will auto-verify in 3 seconds...');
+            }, 1500);
+        });
+
+        // Verify OTP automatically
+        function verifyOtp() {
+            const enteredOtp = generatedOtp; // Since we auto-filled it
+            
+            if (Date.now() > otpExpiry) {
+                otpError.textContent = 'OTP expired. Please request new OTP';
+                autoVerifyLoading.style.display = 'none';
+                verifyOtpButton.style.display = 'block';
+                resendOtpButton.style.display = 'block';
+                return;
+            }
+
+            otpError.textContent = '';
+            otpSuccess.textContent = 'OTP verified successfully!';
+            autoVerifyLoading.innerHTML = '<i class="fas fa-check-circle" style="color: #10b981; font-size: 24px;"></i><p>Verification successful!</p>';
+
+            // Animate success
+            document.querySelectorAll('.otp-input').forEach(input => {
+                input.style.animation = 'autoVerify 0.5s ease-in-out';
+                input.style.borderColor = '#10b981';
+                input.style.background = '#d1fae5';
+            });
+
+            // Proceed to chat after success animation
+            setTimeout(() => {
+                const phoneNumber = countryCode.value + phoneInput.value.replace(/\D/g, '');
+                const name = nameInput.value.trim();
+                
+                currentUser = {
+                    phone: phoneNumber,
+                    name: name,
+                    id: Date.now().toString() + Math.random().toString(36).substr(2, 9)
+                };
+
+                // Save to localStorage
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                localStorage.setItem('lastLogin', Date.now().toString());
+                
+                otpScreen.style.display = 'none';
+                chatScreen.style.display = 'flex';
+                initializeChat();
+                
+                // Add welcome message
+                addSystemMessage(`${name} joined the chat!`);
+            }, 2000);
+        }
+
+        // Resend OTP
+        resendOtpButton.addEventListener('click', () => {
+            generatedOtp = generateOtp();
+            otpExpiry = Date.now() + 5 * 60 * 1000;
+            clearOtpInputs();
+            autoFillOtp(generatedOtp);
+            otpError.textContent = '';
+            otpSuccess.textContent = 'New OTP generated!';
+            startAutoVerification();
+            
+            console.log('🔄 New OTP:', generatedOtp);
+        });
+
+        // Add system message
+        function addSystemMessage(text) {
+            const systemDiv = document.createElement('div');
+            systemDiv.className = 'system-message';
+            systemDiv.textContent = text;
+            messages.appendChild(systemDiv);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        // Initialize Chat
+        function initializeChat() {
+            // Load user from localStorage
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                chatScreen.style.display = 'flex';
+                phoneScreen.style.display = 'none';
+                otpScreen.style.display = 'none';
+            }
+
+            // Enable chat input
+            messageInput.disabled = false;
+            sendButton.disabled = false;
+
+            // Load messages
+            loadMessages();
+
+            // Set up message sending
+            sendButton.addEventListener('click', sendMessage);
+            messageInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') sendMessage();
+            });
+
+            // Logout
+            logoutButton.addEventListener('click', () => {
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('lastLogin');
+                currentUser = null;
+                chatScreen.style.display = 'none';
+                phoneScreen.style.display = 'flex';
+                clearOtpInputs();
+                messages.innerHTML = '<div class="loading"><i class="fas fa-comments"></i><p>Welcome to the group chat!</p></div>';
+                
+                // Reset phone inputs
+                phoneInput.value = '';
+                nameInput.value = '';
+                phoneInput.focus();
+            });
+
+            // Simulate online users
+            updateOnlineUsers();
+        }
+
+        // Load messages from Firebase
+        function loadMessages() {
+            messages.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i><p>Loading messages...</p></div>';
+            
+            db.collection('messages')
+                .orderBy('timestamp', 'asc')
+                .onSnapshot((snapshot) => {
+                    messages.innerHTML = '';
+                    
+                    // Add welcome message
+                    addSystemMessage('Welcome to the group chat! Start messaging...');
+                    
+                    snapshot.forEach((doc) => {
+                        const message = doc.data();
+                        addMessageToChat(message.text, message.senderName, message.timestamp.toDate(), message.senderId === currentUser.id);
+                    });
+                    messages.scrollTop = messages.scrollHeight;
+                });
+        }
+
+        // Send message
+        function sendMessage() {
+            const text = messageInput.value.trim();
+            if (!text || !currentUser) return;
+
+            const messageData = {
+                text: text,
+                senderId: currentUser.id,
+                senderName: currentUser.name,
+                senderPhone: currentUser.phone,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            db.collection('messages').add(messageData)
+                .then(() => {
+                    messageInput.value = '';
+                })
+                .catch((error) => {
+                    console.error('Error sending message:', error);
+                });
+        }
+
+        // Add message to chat UI
+        function addMessageToChat(text, sender, timestamp, isOutgoing) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isOutgoing ? 'outgoing' : 'incoming'}`;
+            
+            const timeString = timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            messageDiv.innerHTML = `
+                <div class="message-content">
+                    ${!isOutgoing ? `<div class="message-sender">${sender}</div>` : ''}
+                    <div>${text}</div>
+                    <div class="message-time">${timeString}</div>
+                </div>
+            `;
+            
+            messages.appendChild(messageDiv);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        // Update online users count
+        function updateOnlineUsers() {
+            // Simulate online users based on time
+            const now = new Date();
+            const hour = now.getHours();
+            const onlineUsers = Math.max(3, Math.floor((hour / 24) * 20) + Math.floor(Math.random() * 5));
+            
+            onlineCount.textContent = `${onlineUsers} online`;
+            
+            // Update periodically
+            setInterval(() => {
+                const newCount = onlineUsers + Math.floor(Math.random() * 3) - 1;
+                onlineCount.textContent = `${Math.max(1, newCount)} online`;
+            }, 30000);
+        }
+
+        // Auto-focus on phone input when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if user is already logged in
+            const savedUser = localStorage.getItem('currentUser');
+            const lastLogin = localStorage.getItem('lastLogin');
+            const now = Date.now();
+            
+            // Auto-logout after 24 hours
+            if (savedUser && lastLogin && (now - parseInt(lastLogin)) < 24 * 60 * 60 * 1000) {
+                currentUser = JSON.parse(savedUser);
+                chatScreen.style.display = 'flex';
+                phoneScreen.style.display = 'none';
+                otpScreen.style.display = 'none';
+                initializeChat();
+            } else {
+                // Clear expired session
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('lastLogin');
+                phoneInput.focus();
+            }
+        });
     </script>
 </body>
 </html>
